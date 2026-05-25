@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+
+# Tests / Coverage
+.tox/
+.coverage
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/
+.pytest_cache/
+
+# Local configuration
+.env
+.venv
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project specific
+static/uploads/*
+!static/uploads/.gitkeep
+test_jira.pdf
+test_upload.txt

@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Markdown Quality Classifier</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #006DB7;
+            --secondary: #FFAC40;
+            --bg: #f3f6f9;
+            --card-bg: #ffffff;
+            --text: #1a1a1a;
+            --text-muted: #6c757d;
+            --success: #28a745;
+            --accent: #FFAC40;
+            --warning: #ffc107;
+            --border: #e1e4e8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+        }
+
+        .top-nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+        .logo-img { height: 40px; }
+
+        .banner {
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+            border-radius: 1rem;
+            overflow: hidden;
+            height: 120px;
+            background: var(--primary);
+            position: relative;
+            display: flex;
+            align-items: center;
+            padding: 0 3rem;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0, 109, 183, 0.2);
+        }
+        .banner-img {
+            position: absolute;
+            right: 0;
+            top: 0;
+            height: 100%;
+            width: 40%;
+            object-fit: cover;
+            mask-image: linear-gradient(to right, transparent, black);
+            -webkit-mask-image: linear-gradient(to right, transparent, black);
+        }
+        .banner-text h2 { font-size: 1.8rem; font-weight: 600; }
+        .banner-text p { opacity: 0.9; font-size: 0.9rem; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem 4rem; }
+        
+        header { text-align: left; margin-bottom: 2.5rem; }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        p.subtitle { color: var(--text-muted); font-size: 1.1rem; }
+
+        .editor-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .editor-box {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            transition: transform 0.2s ease;
+        }
+        .editor-box:hover { transform: translateY(-2px); box-shadow: 0 8px 15px rgba(0,0,0,0.05); }
+        
+        label {
+            display: block;
+            margin-bottom: 0.8rem;
+            font-weight: 600;
+            color: var(--primary);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        textarea {
+            width: 100%;
+            height: 300px;
+            background: #fcfdfe;
+            border: 1px solid var(--border);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            color: var(--text);
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            resize: none;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        textarea:focus { border-color: var(--primary); }
+
+        button#classify-btn {
+            display: block;
+            width: 280px;
+            margin: 0 auto 3rem;
+            background: var(--primary);
+            border: none;
+            border-radius: 0.75rem;
+            padding: 1rem 2rem;
+            color: white;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(0, 109, 183, 0.3);
+            transition: all 0.3s ease;
+        }
+        button#classify-btn:hover { 
+            background: #005a96;
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 20px rgba(0, 109, 183, 0.4); 
+        }
+
+        #results-section { display: none; margin-top: 3rem; border-top: 2px solid var(--border); padding-top: 3rem; animation: slideUp 0.6s ease-out; }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        h2.section-title { 
+            font-size: 1.5rem; 
+            margin-bottom: 1.5rem; 
+            color: var(--primary); 
+            display: flex; 
+            align-items: center; 
+            gap: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .results-grid { display: block; max-width: 900px; margin: 0 auto; }
+
+        table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background: var(--card-bg);
+            border-radius: 1rem;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+        }
+        th, td { padding: 1.2rem 1.5rem; text-align: left; border-bottom: 1px solid var(--border); }
+        th { background: #f8fafc; color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+        tr:last-child td { border-bottom: none; }
+
+        .verdict-container {
+            margin: 2.5rem auto 0;
+            max-width: 900px;
+        }
+        .verdict-item {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 1rem;
+            border-left: 5px solid var(--secondary);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        .verdict-label { font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; font-weight: 600; }
+
+        .kpi-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.4rem 1.2rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-width: 70px;
+        }
+
+        /* Info Button & Modal */
+        .editor-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .info-btn {
+            background: #f1f3f5;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .info-btn:hover { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .upload-btn {
+            background: #f1f3f5;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            padding: 0.4rem 1rem;
+            border-radius: 0.6rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .upload-btn:hover { background: var(--secondary); color: white; border-color: var(--secondary); }
+        .upload-btn svg { width: 16px; height: 16px; }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 2.5rem;
+            max-width: 650px;
+            width: 90%;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+        .priority-critical { color: #d94111; font-weight: 700; }
+        .priority-high { color: var(--primary); font-weight: 600; }
+        .priority-medium { color: var(--success); font-weight: 600; }
+
+        .footer-total {
+            background: #006DB7 !important;
+            color: white !important;
+        }
+        .footer-total td { color: white !important; font-weight: 700 !important; font-size: 1.1rem !important; }
+    </style>
+</head>
+<body>
+    <nav class="top-nav">
+        <img src="/static/images/logo.jpg" alt="Cognira Logo" class="logo-img">
+        <div style="color: var(--text-muted); font-size: 0.9rem; font-weight: 500;">AI Documentation Solutions</div>
+    </nav>
+
+    <div class="banner">
+        <div class="banner-text">
+            <h2>Better promotions. Better results.</h2>
+            <p>Evaluating AI-generated documentation with precision and brand alignment.</p>
+        </div>
+        <img src="/static/images/banner.jpg" alt="Banner" class="banner-img">
+    </div>
+
+    <div id="schema-modal" class="modal-overlay" onclick="toggleModal(false)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <span class="modal-close" onclick="toggleModal(false)">&times;</span>
+            <h2 style="color: var(--primary); margin-bottom: 1rem;">Reference Documentation Schema</h2>
+            <p style="font-size: 0.9rem; color: var(--text-muted);">Ensure your Markdown version includes these mandatory sections and elements:</p>
+            <ul class="schema-list">
+                <li><b>Title</b>: Product/Feature Name (H1)</li>
+                <li><b>Section 1</b>: 1. Overview & Identity (H2)</li>
+                <li><b>Notes</b>: Use `> **Note:**` blockquotes</li>
+                <li><b>Roles</b>: Explicit **Role Definition** and **Core Function** bullets</li>
+                <li><b>Section 2</b>: 2. Quick Setup / Process Steps (H2)</li>
+                <li><b>Steps</b>: Numbered steps with keys: **Navigate to**, **Action**, **Validation**</li>
+                <li><b>Section 3</b>: 3. Technical Specifications & Requirements (H2)</li>
+            </ul>
+
+            <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(255,255,255,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <h3 style="color: var(--primary); font-size: 0.9rem; text-transform: uppercase;">Transformation Prompt</h3>
+                    <button onclick="copyPrompt()" style="background: rgba(0, 109, 183, 0.1); border: 1px solid var(--primary); color: var(--primary); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.7rem; cursor: pointer; transition: 0.2s;">Copy Prompt</button>
+                </div>
+                <div id="transformation-prompt" style="background: #f8f9fa; padding: 1rem; border-radius: 0.5rem; font-family: monospace; font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; border: 1px dashed var(--border);">
+                    Act strictly as the structured documentation transformation assistant. Your only purpose is to parse the raw text below into the approved Markdown schema. Apply citation markers exactly. Omit all pleasantries.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="file" id="file-picker" style="display: none" onchange="handleFileSelected(event)">
+
+    <div class="container">
+        <header>
+            <h1>Markdown Scorer</h1>
+            <p class="subtitle">Ensuring structural integrity and content retention for Cognira documentation.</p>
+        </header>
+
+        <div class="editor-container">
+            <div class="editor-box">
+                <div class="editor-header">
+                    <label>Raw Source</label>
+                    <div class="upload-btn" onclick="triggerUpload('raw-input')" title="Upload PDF or TXT">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        Upload
+                    </div>
+                </div>
+                <textarea id="raw-input" placeholder="Paste your raw, unformatted text here or upload a file..."></textarea>
+            </div>
+            <div class="editor-box">
+                <div class="editor-header">
+                    <label>Markdown Version</label>
+                    <div class="editor-actions">
+                        <div class="upload-btn" onclick="triggerUpload('md-input')" title="Upload PDF or TXT">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            Upload
+                        </div>
+                        <div class="info-btn" onclick="toggleModal(true)" title="View Schema Requirements">i</div>
+                    </div>
+                </div>
+                <textarea id="md-input" placeholder="Paste your formatted Markdown version here or upload a file..."></textarea>
+            </div>
+        </div>
+
+        <button id="classify-btn" onclick="classify()">Evaluate Conversion</button>
+
+        <div id="results-section">
+            <div class="results-grid">
+                <div>
+                    <h2 class="section-title">KPI Evaluation</h2>
+                    <table>
+                        <thead>
+                            <tr><th>KPI</th><th>Weight</th><th>Priority</th><th>Rationale</th></tr>
+                        </thead>
+                        <tbody id="kpi-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="verdict-container">
+                <div class="verdict-item">
+                    <div class="verdict-label">Summary Verdict</div>
+                    <div id="strength-text" style="font-size: 1.1rem"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTargetId = '';
+
+        function triggerUpload(targetId) {
+            currentTargetId = targetId;
+            document.getElementById('file-picker').click();
+        }
+
+        async function handleFileSelected(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            const btn = document.querySelector(`.editor-box:has(#${currentTargetId}) .upload-btn`);
+            const originalHtml = btn.innerHTML;
+            btn.innerHTML = 'Extracting...';
+            btn.style.pointerEvents = 'none';
+
+            try {
+                const response = await fetch('/api/extract', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await response.json();
+                
+                if (data.error) {
+                    alert(data.error);
+                } else {
+                    document.getElementById(currentTargetId).value = data.text;
+                }
+            } catch (err) {
+                console.error(err);
+                alert("Failed to extract text.");
+            } finally {
+                btn.innerHTML = originalHtml;
+                btn.style.pointerEvents = 'auto';
+                event.target.value = ''; // Reset input
+            }
+        }
+
+        async function classify() {
+            const raw = document.getElementById('raw-input').value;
+            const markdown = document.getElementById('md-input').value;
+            const btn = document.getElementById('classify-btn');
+            
+            if (!raw || !markdown) { alert("Please fill in both fields."); return; }
+
+            btn.disabled = true;
+            btn.innerText = "Analyzing Documentation...";
+
+            try {
+                const response = await fetch('/api/classify', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ raw, markdown })
+                });
+                const data = await response.json();
+                displayResults(data);
+            } catch (err) {
+                console.error(err);
+                alert("Analysis failed.");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Evaluate Conversion";
+            }
+        }
+
+        function displayResults(data) {
+            const kpiBody = document.getElementById('kpi-body');
+            kpiBody.innerHTML = '';
+            
+            const kpiMetadata = {
+                "Sentence Fidelity": { priority: "Critical", rationale: "Meaning must be preserved. Paraphrasing or distortion during conversion breaks trust with the source document.", color: "#006DB7" },
+                "Content Retention": { priority: "High", rationale: "If information is lost in transformation, everything else is irrelevant. This is the foundation of any conversion tool.", color: "#d94111" },
+                "Heading Enhancement": { priority: "High", rationale: "Structure is the main value-add of markdown. Good headings make output navigable and readable.", color: "#006DB7" },
+                "List Conversion": { priority: "High", rationale: "Enumerations and bullets are core markdown affordances. Failing here means the gem isn't leveraging the format.", color: "#006DB7" }
+            };
+
+            data.kpi_report.forEach(row => {
+                const meta = kpiMetadata[row.kpi] || { priority: "Medium", rationale: "", color: "#006DB7" };
+                const scoreValue = parseFloat(row.raw_score);
+                const scorePercent = isNaN(scoreValue) ? (row.raw_score.includes('%') ? parseInt(row.raw_score) : 0) : scoreValue * 100;
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="font-weight: 600; color: #1a1a1a;">${row.kpi}</td>
+                    <td>
+                        <div class="kpi-row-data">
+                            <div class="kpi-pill" style="background-color: ${meta.color}">
+                                ${row.weight}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="priority-badge ${'priority-' + meta.priority.toLowerCase()}">${meta.priority}</td>
+                    <td style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; padding: 1rem 1rem;">${meta.rationale}</td>
+                `;
+                kpiBody.appendChild(tr);
+            });
+
+            // Add Total Row
+            const footerTr = document.createElement('tr');
+            footerTr.className = "footer-total";
+            footerTr.innerHTML = `
+                <td style="padding: 1.5rem">Total</td>
+                <td style="padding: 1.5rem" colspan="3">100% Weighted Score: ${data.total_score}</td>
+            `;
+            kpiBody.appendChild(footerTr);
+
+            let verdictHtml = `
+                <div style="margin-bottom: 1rem;">
+                    <strong>Strength:</strong> ${data.verdict.strength}<br>
+                    <strong>Gap:</strong> ${data.verdict.gap}<br>
+                    <strong>Priority:</strong> ${data.verdict.priority}
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem;">
+                    <div>
+                        <div class="verdict-label" style="color: var(--success);">✔ What went good</div>
+                        <ul style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text);">
+                            ${data.verdict.good.length > 0 ? data.verdict.good.map(item => `<li>${item}</li>`).join('') : '<li>No high-performing KPIs yet</li>'}
+                        </ul>
+                    </div>
+                    <div>
+                        <div class="verdict-label" style="color: #d94111;">✖ What went wrong</div>
+                        <ul style="padding-left: 1.2rem; font-size: 0.9rem; color: var(--text);">
+                            ${data.verdict.bad.length > 0 ? data.verdict.bad.map(item => `<li>${item}</li>`).join('') : '<li>No major KPI failures</li>'}
+                        </ul>
+                    </div>
+                </div>
+            `;
+            document.getElementById('strength-text').innerHTML = verdictHtml;
+            
+            document.getElementById('results-section').style.display = 'block';
+        }
+        function toggleModal(show) {
+            document.getElementById('schema-modal').style.display = show ? 'flex' : 'none';
+        }
+        function copyPrompt() {
+            const promptText = document.getElementById('transformation-prompt').innerText;
+            navigator.clipboard.writeText(promptText).then(() => {
+                const btn = event.target;
+                const original = btn.innerText;
+                btn.innerText = 'Copied!';
+                setTimeout(() => btn.innerText = original, 2000);
+            });
+        }
+    </script>
+</body>
+</html>
